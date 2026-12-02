@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\JobApplicationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -54,4 +55,26 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])
         ->name('companies.destroy');
+
+    //job application management
+    Route::get('/applications', [JobApplicationController::class, 'index'])
+        ->name('applications.index');
+
+    Route::get('/applications/create', [JobApplicationController::class, 'create'])
+        ->name('applications.create');
+
+    Route::post('/applications', [JobApplicationController::class, 'store'])
+        ->name('applications.store');
+
+    Route::get('/applications/{id}', [JobApplicationController::class, 'show'])
+        ->name('applications.show');
+
+    Route::get('/applications/{id}/edit', [JobApplicationController::class, 'edit'])
+    ->name('applications.edit');
+
+    Route::put('/applications/{id}', [JobApplicationController::class, 'update'])
+        ->name('applications.update');
+        
+    Route::delete('/applications/{id}', [JobApplicationController::class, 'destroy'])
+        ->name('applications.destroy');
 });
