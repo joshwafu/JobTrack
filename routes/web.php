@@ -47,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/companies', [CompanyController::class, 'store'])
         ->name('companies.store');
 
+    // Show company details
+    Route::get('/companies/{id}', [CompanyController::class, 'show'])
+        ->name('companies.show');
+
     Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])
         ->name('companies.edit');
 

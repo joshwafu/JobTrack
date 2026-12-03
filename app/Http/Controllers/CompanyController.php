@@ -47,6 +47,17 @@ class CompanyController extends Controller
             ->with('success', 'Company created successfully.');
     }
 
+    // Show company details
+    public function show(Request $request, $id)
+    {
+        $company = $request->user()
+            ->companies()
+            ->with('jobApplications')
+            ->findOrFail($id);
+
+        return view('companies.show', compact('company'));
+    }
+
     //show form to edit an existing company
     public function edit(Request $request, $id)
     {
