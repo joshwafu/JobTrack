@@ -1,273 +1,437 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Application | JobTrack</title>
-</head>
-<body>
 
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
+@extends('layouts.app')
+
+@section('title', 'Add Application | JobTrack')
+@section('page-heading', 'Add Application')
+
+@section('content')
+
+    @php
+        $inputClass = 'w-full bg-[#141414] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition';
+        $labelClass = 'block text-sm font-medium text-gray-300 mb-2';
+    @endphp
+
+    {{-- Page heading --}}
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold">Add Job Application</h2>
+        <p class="text-gray-400 mt-1">
+            Keep track of a new opportunity in your job search.
         </p>
+    </div>
+
+    {{-- Back button --}}
+    <div class="mb-6">
+        <a href="{{ route('applications.index') }}"
+           class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition">
+            <span>&larr;</span>
+            Back to Applications
+        </a>
+    </div>
+
+    {{-- Validation summary --}}
+    @if ($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400">
+            <p class="font-medium mb-2">Please check the following errors:</p>
+            <ul class="list-disc list-inside text-sm space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
-    <h1>Add Job Application</h1>
 
-    <a href="{{ route('applications.index') }}">Back to Applications</a>
-
-    <hr>
-
-    <form action="{{ route('applications.store') }}" method="POST">
+    <form action="{{ route('applications.store') }}" method="POST" class="space-y-6">
         @csrf
 
-        <h3>Company Information</h3>
+        {{-- Company Information --}}
+        <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8">
 
-        <div>
-            <label for="company_option">Company</label>
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold">Company Information</h3>
+                <p class="text-sm text-gray-400 mt-1">
+                    Select a company or add a new one.
+                </p>
+            </div>
 
-            <select name="company_option" id="company_option" required>
-                <option value="existing"
-                    {{ old('company_option', 'existing') === 'existing' ? 'selected' : '' }}>
-                    Select Existing Company
-                </option>
+            {{-- Company option --}}
+            <div class="mb-6">
+                <label for="company_option" class="{{ $labelClass }}">
+                    Company Selection
+                </label>
 
-                <option value="new"
-                    {{ old('company_option') === 'new' ? 'selected' : '' }}>
-                    Add New Company
-                </option>
-            </select>
-        </div>
+                <select name="company_option" id="company_option"
+                        class="{{ $inputClass }}" required>
 
-        <br>
-
-        <div id="existing-company-section">
-            <label for="company_id">Select Company</label>
-
-            <select name="company_id" id="company_id">
-                <option value="">-- Select Company --</option>
-
-                @foreach($companies as $company)
-                    <option value="{{ $company->id }}"
-                        {{ old('company_id') == $company->id ? 'selected' : '' }}>
-                        {{ $company->company_name }}
+                    <option value="existing"
+                        {{ old('company_option', 'existing') === 'existing' ? 'selected' : '' }}>
+                        Select Existing Company
                     </option>
-                @endforeach
-            </select>
 
-            @error('company_id')
-                <p>{{ $message }}</p>
-            @enderror
+                    <option value="new"
+                        {{ old('company_option') === 'new' ? 'selected' : '' }}>
+                        Add New Company
+                    </option>
+                </select>
+
+                @error('company_option')
+                    <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Existing company section --}}
+            <div id="existing-company-section">
+                <label for="company_id" class="{{ $labelClass }}">
+                    Select Company
+                </label>
+
+                <select name="company_id" id="company_id" class="{{ $inputClass }}">
+                    <option value="">-- Select Company --</option>
+
+                    @foreach ($companies as $company)
+                        <option value="{{ $company->id }}"
+                            {{ old('company_id') == $company->id ? 'selected' : '' }}>
+                            {{ $company->company_name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                @error('company_id')
+                    <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                @enderror
+
+                @if ($companies->isEmpty())
+                    <p class="text-sm text-gray-500 mt-2">
+                        You haven't added any companies yet. You can add one using the option above.
+                    </p>
+                @endif
+            </div>
+
+            {{-- New company section --}}
+            <div id="new-company-section" class="space-y-5" style="display: none;">
+
+                <div>
+                    <label for="company_name" class="{{ $labelClass }}">
+                        Company Name <span class="text-red-400">*</span>
+                    </label>
+
+                    <input type="text" name="company_name" id="company_name"
+                           value="{{ old('company_name') }}"
+                           placeholder="Enter company name"
+                           class="{{ $inputClass }}">
+
+                    @error('company_name')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <div>
+                        <label for="company_website" class="{{ $labelClass }}">
+                            Company Website
+                        </label>
+
+                        <input type="url" name="company_website" id="company_website"
+                               value="{{ old('company_website') }}"
+                               placeholder="https://example.com"
+                               class="{{ $inputClass }}">
+
+                        @error('company_website')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="company_email" class="{{ $labelClass }}">
+                            Company Email
+                        </label>
+
+                        <input type="email" name="company_email" id="company_email"
+                               value="{{ old('company_email') }}"
+                               placeholder="careers@example.com"
+                               class="{{ $inputClass }}">
+
+                        @error('company_email')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </div>
+
+                <div>
+                    <label for="company_description" class="{{ $labelClass }}">
+                        Company Description
+                    </label>
+
+                    <textarea name="company_description" id="company_description"
+                              rows="3" placeholder="A short description about the company..."
+                              class="{{ $inputClass }}">{{ old('company_description') }}</textarea>
+
+                    @error('company_description')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
+
+            </div>
         </div>
 
-        <div id="new-company-section" style="display: none;">
+        {{-- Job Information --}}
+        <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8">
 
-            <label for="company_name">Company Name</label>
-            <input
-                type="text"
-                name="company_name"
-                id="company_name"
-                value="{{ old('company_name') }}"
-            >
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold">Job Information</h3>
+                <p class="text-sm text-gray-400 mt-1">
+                    Enter the details of the position you're applying for.
+                </p>
+            </div>
 
-            @error('company_name')
-                <p>{{ $message }}</p>
-            @enderror
+            <div class="space-y-5">
 
-            <br><br>
+                {{-- Job title --}}
+                <div>
+                    <label for="job_title" class="{{ $labelClass }}">
+                        Job Title <span class="text-red-400">*</span>
+                    </label>
 
-            <label for="company_website">Company Website</label>
-            <input
-                type="url"
-                name="company_website"
-                id="company_website"
-                value="{{ old('company_website') }}"
-            >
+                    <input type="text" name="job_title" id="job_title"
+                           value="{{ old('job_title') }}"
+                           placeholder="e.g. Junior PHP Developer"
+                           class="{{ $inputClass }}" required>
 
-            @error('company_website')
-                <p>{{ $message }}</p>
-            @enderror
+                    @error('job_title')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
 
-            <br><br>
+                {{-- Job description --}}
+                <div>
+                    <label for="job_description" class="{{ $labelClass }}">
+                        Job Description
+                    </label>
 
-            <label for="company_email">Company Email</label>
-            <input
-                type="email"
-                name="company_email"
-                id="company_email"
-                value="{{ old('company_email') }}"
-            >
+                    <textarea name="job_description" id="job_description"
+                              rows="4" placeholder="Enter job responsibilities or requirements..."
+                              class="{{ $inputClass }}">{{ old('job_description') }}</textarea>
 
-            @error('company_email')
-                <p>{{ $message }}</p>
-            @enderror
+                    @error('job_description')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
 
-            <br><br>
+                {{-- Employment type and work setup --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-            <label for="company_description">Company Description</label>
-            <textarea name="company_description" id="company_description">{{ old('company_description') }}</textarea>
+                    <div>
+                        <label for="employment_type" class="{{ $labelClass }}">
+                            Employment Type
+                        </label>
 
-            @error('company_description')
-                <p>{{ $message }}</p>
-            @enderror
+                        <select name="employment_type" id="employment_type"
+                                class="{{ $inputClass }}">
 
+                            @foreach ([
+                                'Not Specified',
+                                'Full-time',
+                                'Part-time',
+                                'Contract',
+                                'Internship',
+                                'Freelance',
+                                'Temporary'
+                            ] as $type)
+                                <option value="{{ $type }}"
+                                    {{ old('employment_type', 'Not Specified') === $type ? 'selected' : '' }}>
+                                    {{ $type === 'Not Specified' ? '-- Not Specified --' : $type }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        @error('employment_type')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="work_setup" class="{{ $labelClass }}">
+                            Work Setup
+                        </label>
+
+                        <select name="work_setup" id="work_setup"
+                                class="{{ $inputClass }}">
+
+                            @foreach ([
+                                'Not Specified',
+                                'On-site',
+                                'Hybrid',
+                                'Remote'
+                            ] as $setup)
+                                <option value="{{ $setup }}"
+                                    {{ old('work_setup', 'Not Specified') === $setup ? 'selected' : '' }}>
+                                    {{ $setup === 'Not Specified' ? '-- Not Specified --' : $setup }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        @error('work_setup')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </div>
+
+                {{-- Salary range --}}
+                <div>
+                    <label class="{{ $labelClass }}">Salary Range</label>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div>
+                            <input type="number" name="salary_min" id="salary_min"
+                                   min="0" step="0.01"
+                                   value="{{ old('salary_min') }}"
+                                   placeholder="Minimum salary"
+                                   class="{{ $inputClass }}">
+
+                            @error('salary_min')
+                                <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <input type="number" name="salary_max" id="salary_max"
+                                   min="0" step="0.01"
+                                   value="{{ old('salary_max') }}"
+                                   placeholder="Maximum salary"
+                                   class="{{ $inputClass }}">
+
+                            @error('salary_max')
+                                <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- Job URL --}}
+                <div>
+                    <label for="job_url" class="{{ $labelClass }}">
+                        Job Posting URL
+                    </label>
+
+                    <input type="url" name="job_url" id="job_url"
+                           value="{{ old('job_url') }}"
+                           placeholder="https://example.com/job-posting"
+                           class="{{ $inputClass }}">
+
+                    @error('job_url')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
+
+            </div>
         </div>
 
-        <hr>
+        {{-- Application Status and Dates --}}
+        <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8">
 
-        <h3>Job Information</h3>
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold">Application Tracking</h3>
+                <p class="text-sm text-gray-400 mt-1">
+                    Set the current status and important dates.
+                </p>
+            </div>
 
-        <div>
-            <label for="job_title">Job Title</label>
-            <input
-                type="text"
-                name="job_title"
-                id="job_title"
-                value="{{ old('job_title') }}"
-                required
-            >
+            <div class="space-y-5">
 
-            @error('job_title')
-                <p>{{ $message }}</p>
-            @enderror
+                {{-- Status --}}
+                <div>
+                    <label for="status" class="{{ $labelClass }}">
+                        Application Status <span class="text-red-400">*</span>
+                    </label>
+
+                    <select name="status" id="status" class="{{ $inputClass }}" required>
+
+                        @foreach ([
+                            'Saved',
+                            'Applied',
+                            'Interviewing',
+                            'Assessment',
+                            'Waiting for Feedback',
+                            'Offered',
+                            'Hired',
+                            'Rejected',
+                            'Withdrawn'
+                        ] as $status)
+                            <option value="{{ $status }}"
+                                {{ old('status', 'Saved') === $status ? 'selected' : '' }}>
+                                {{ $status }}
+                            </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('status')
+                        <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Dates --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <div>
+                        <label for="applied_at" class="{{ $labelClass }}">
+                            Date Applied
+                        </label>
+
+                        <input type="date" name="applied_at" id="applied_at"
+                               value="{{ old('applied_at') }}"
+                               class="{{ $inputClass }}">
+
+                        @error('applied_at')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="next_follow_up_at" class="{{ $labelClass }}">
+                            Next Follow-up Date
+                        </label>
+
+                        <input type="date" name="next_follow_up_at" id="next_follow_up_at"
+                               value="{{ old('next_follow_up_at') }}"
+                               class="{{ $inputClass }}">
+
+                        @error('next_follow_up_at')
+                            <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </div>
+
+            </div>
         </div>
 
-        <br>
+        {{-- Form actions --}}
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
 
-        <div>
-            <label for="job_description">Job Description</label>
-            <textarea name="job_description" id="job_description">{{ old('job_description') }}</textarea>
+            <a href="{{ route('applications.index') }}"
+               class="px-6 py-3 rounded-xl border border-white/10 text-gray-300
+                      hover:bg-white/5 text-center transition">
+                Cancel
+            </a>
 
-            @error('job_description')
-                <p>{{ $message }}</p>
-            @enderror
+            <button type="submit"
+                    class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700
+                           text-white font-medium transition">
+                Save Application
+            </button>
+
         </div>
-
-        <br>
-
-        <div>
-            <label for="employment_type">Employment Type</label>
-            <select name="employment_type" id="employment_type">
-                <option value="Not Specified">-- Not Specified --</option>
-                <option value="Full-time">Full-time</option>
-                <option value="Part-time">Part-time</option>
-                <option value="Contract">Contract</option>
-                <option value="Internship">Internship</option>
-                <option value="Freelance">Freelance</option>
-                <option value="Temporary">Temporary</option>
-            </select>
-        </div>
-
-        <br>
-
-        <div>
-            <label for="work_setup">Work Setup</label>
-            <select name="work_setup" id="work_setup">
-                <option value="Not Specified">-- Not Specified --</option>
-                <option value="On-site">On-site</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Remote">Remote</option>
-            </select>
-        </div>
-
-        <br>
-
-        <div>
-            <label for="salary_min">Minimum Salary</label>
-            <input type="number" name="salary_min" id="salary_min" min="0" step="0.01">
-        </div>
-
-        <br>
-
-        <div>
-            <label for="salary_max">Maximum Salary</label>
-            <input type="number" name="salary_max" id="salary_max" min="0" step="0.01">
-        </div>
-
-        <br>
-
-        <div>
-            <label for="job_url">Job Posting URL</label>
-            <input type="url" name="job_url" id="job_url">
-        </div>
-
-        <br>
-
-        <div>
-            <label for="status">Application Status</label>
-
-            <select name="status" id="status" required>
-                <option value="" disabled>-- Select Status --</option>
-                <option value="Saved"
-                    {{ old('status', 'Saved') === 'Saved' ? 'selected' : '' }}>
-                    Saved
-                </option>
-
-                <option value="Applied"
-                    {{ old('status') === 'Applied' ? 'selected' : '' }}>
-                    Applied
-                </option>
-
-                <option value="Interviewing"
-                    {{ old('status') === 'Interviewing' ? 'selected' : '' }}>
-                    Interviewing
-                </option>
-
-                <option value="Assessment"
-                    {{ old('status') === 'Assessment' ? 'selected' : '' }}>
-                    Assessment
-                </option>
-
-                <option value="Waiting for Feedback"
-                    {{ old('status') === 'Waiting for Feedback' ? 'selected' : '' }}>
-                    Waiting for Feedback
-                </option>
-
-                <option value="Offered"
-                    {{ old('status') === 'Offered' ? 'selected' : '' }}>
-                    Offered
-                </option>
-
-                <option value="Hired"
-                    {{ old('status') === 'Hired' ? 'selected' : '' }}>
-                    Hired
-                </option>
-
-                <option value="Rejected"
-                    {{ old('status') === 'Rejected' ? 'selected' : '' }}>
-                    Rejected
-                </option>
-
-                <option value="Withdrawn"
-                    {{ old('status') === 'Withdrawn' ? 'selected' : '' }}>
-                    Withdrawn
-                </option>
-            </select>
-
-            @error('status')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <br>
-        <div>
-            <label for="applied_at">Date Applied</label>
-            <input type="date" name="applied_at" id="applied_at">
-        </div>
-
-        <br>
-
-        <div>
-            <label for="next_follow_up_at">Next Follow-up Date</label>
-            <input type="date" name="next_follow_up_at" id="next_follow_up_at">
-        </div>
-
-        <br>
-
-        <button type="submit">Save Application</button>
 
     </form>
 
+    {{-- Company selection toggle --}}
     <script>
         const companyOption = document.getElementById('company_option');
         const existingSection = document.getElementById('existing-company-section');
@@ -282,8 +446,8 @@
 
         companyOption.addEventListener('change', toggleCompanyFields);
 
+        // Set the correct section when the page first loads.
         toggleCompanyFields();
     </script>
 
-</body>
-</html>
+@endsection

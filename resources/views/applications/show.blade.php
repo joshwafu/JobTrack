@@ -1,111 +1,234 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Application Details | JobTrack</title>
-</head>
-<body>
 
-    <a href="{{ route('applications.index') }}">Back to Applications</a>
+@extends('layouts.app')
 
-    <h1>{{ $application->job_title }}</h1>
+@section('title', 'Application Details | JobTrack')
+@section('page-heading', 'Application Details')
 
-    <h3>{{ $application->company->company_name }}</h3>
+@section('content')
 
-    <hr>
+    {{-- Page heading --}}
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold">Application Details</h2>
+        <p class="text-gray-400 mt-1">
+            View the information and progress of this job application.
+        </p>
+    </div>
 
-    <h2>Application Information</h2>
+    {{-- Success message --}}
+    @if (session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400">
+            {{ session('success') }}
+        </div>
+    @endif
 
-    <p>
-        <strong>Status:</strong>
-        {{ ucfirst(str_replace('_', ' ', $application->status)) }}
-    </p>
+    {{-- Navigation and actions --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 
-    <p>
-        <strong>Employment Type:</strong>
-        {{ $application->employment_type ?? 'Not Specified' }}
-    </p>
+        <a href="{{ route('applications.index') }}"
+           class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition">
+            <span>&larr;</span>
+            Back to Applications
+        </a>
 
-    <p>
-        <strong>Work Setup:</strong>
-        {{ $application->work_setup ?? 'Not Specified' }}
-    </p>
+        <a href="{{ route('applications.edit', $application->id) }}"
+           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium transition">
+            Edit Application
+        </a>
 
-    <p>
-        <strong>Date Applied:</strong>
-        {{ $application->applied_at?->format('M d, Y') ?? 'Not Specified' }}
-    </p>
+    </div>
 
-    <p>
-        <strong>Next Follow-up:</strong>
-        {{ $application->next_follow_up_at?->format('M d, Y') ?? 'Not Specified' }}
-    </p>
+    {{-- Application header --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8 mb-6">
 
-    <hr>
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
 
-    <h2>Salary Information</h2>
+            <div>
+                <h3 class="text-2xl font-semibold">
+                    {{ $application->job_title }}
+                </h3>
 
-    <p>
-        <strong>Minimum Salary:</strong>
-        {{ $application->salary_min !== null ? number_format((float) $application->salary_min, 2) : 'Not Specified' }}
-    </p>
+                <p class="text-gray-400 mt-2">
+                    {{ $application->company->company_name }}
+                </p>
+            </div>
 
-    <p>
-        <strong>Maximum Salary:</strong>
-        {{ $application->salary_max !== null ? number_format((float) $application->salary_max, 2) : 'Not Specified' }}
-    </p>
+            <span class="inline-flex w-fit items-center px-4 py-2 rounded-full text-sm font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                {{ $application->status }}
+            </span>
 
-    <hr>
+        </div>
 
-    <h2>Job Description</h2>
+    </div>
 
-    <p>
-        {{ $application->job_description ?: 'No description provided.' }}
-    </p>
+    {{-- Application information --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8 mb-6">
 
-    <p>
-        <strong>Job Posting:</strong>
+        <h3 class="text-lg font-semibold mb-6">Application Information</h3>
 
-        @if($application->job_url)
-            <a href="{{ $application->job_url }}" target="_blank" rel="noopener noreferrer">
-                View Job Posting
-            </a>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Employment Type</p>
+                <p class="text-gray-200">
+                    {{ $application->employment_type ?? 'Not Specified' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Work Setup</p>
+                <p class="text-gray-200">
+                    {{ $application->work_setup ?? 'Not Specified' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Date Applied</p>
+                <p class="text-gray-200">
+                    {{ $application->applied_at?->format('M d, Y') ?? 'N/A' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Next Follow-up</p>
+                <p class="text-gray-200">
+                    {{ $application->next_follow_up_at?->format('M d, Y') ?? 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- Salary information --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8 mb-6">
+
+        <h3 class="text-lg font-semibold mb-6">Salary Information</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Minimum Salary</p>
+                <p class="text-gray-200 text-lg font-medium">
+                    {{ $application->salary_min !== null ? '₱' . number_format($application->salary_min, 2) : 'N/A' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Maximum Salary</p>
+                <p class="text-gray-200 text-lg font-medium">
+                    {{ $application->salary_max !== null ? '₱' . number_format($application->salary_max, 2) : 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- Job description --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8 mb-6">
+
+        <h3 class="text-lg font-semibold mb-4">Job Description</h3>
+
+        @if ($application->job_description)
+            <p class="text-gray-300 leading-relaxed whitespace-pre-line">{{ $application->job_description }}</p>
         @else
-            Not Specified
+            <p class="text-gray-500 italic">No job description provided.</p>
         @endif
-    </p>
 
-    <hr>
+        <div class="mt-6 pt-6 border-t border-white/5">
 
-    <h2>Company Information</h2>
+            <p class="text-sm text-gray-500 mb-2">Job Posting URL</p>
 
-    <p>
-        <strong>Website:</strong>
-        {{ $application->company->company_website ?? 'Not Specified' }}
-    </p>
+            @if ($application->job_url)
+                <a href="{{ $application->job_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-violet-400 hover:text-violet-300 break-all transition">
+                    {{ $application->job_url }}
+                </a>
+            @else
+                <p class="text-gray-500 italic">No job posting URL provided.</p>
+            @endif
 
-    <p>
-        <strong>Email:</strong>
-        {{ $application->company->company_email ?? 'Not Specified' }}
-    </p>
+        </div>
 
-    <p>
-        <strong>Description:</strong>
-        {{ $application->company->company_description ?? 'Not Specified' }}
-    </p>
+    </div>
 
-    <hr>
+    {{-- Company information --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8 mb-6">
 
-    <p>
-        <strong>Created:</strong>
-        {{ $application->created_at->format('M d, Y h:i A') }}
-    </p>
+        <h3 class="text-lg font-semibold mb-6">Company Information</h3>
 
-    <p>
-        <strong>Last Updated:</strong>
-        {{ $application->updated_at->format('M d, Y h:i A') }}
-    </p>
+        <div class="space-y-5">
 
-</body>
-</html>
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Company Name</p>
+                <p class="text-gray-200">
+                    {{ $application->company->company_name }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Company Website</p>
+
+                @if ($application->company->company_website)
+                    <a href="{{ $application->company->company_website }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="text-violet-400 hover:text-violet-300 break-all transition">
+                        {{ $application->company->company_website }}
+                    </a>
+                @else
+                    <p class="text-gray-500 italic">No website provided.</p>
+                @endif
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Company Email</p>
+                <p class="text-gray-200">
+                    {{ $application->company->company_email ?? 'N/A' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Company Description</p>
+
+                @if ($application->company->company_description)
+                    <p class="text-gray-300 leading-relaxed whitespace-pre-line">
+                        {{ $application->company->company_description }}
+                    </p>
+                @else
+                    <p class="text-gray-500 italic">No company description provided.</p>
+                @endif
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- Record timestamps --}}
+    <div class="bg-[#1C1C1C] border border-white/5 rounded-2xl p-6 md:p-8">
+
+        <h3 class="text-lg font-semibold mb-6">Record Information</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Created At</p>
+                <p class="text-gray-300">
+                    {{ $application->created_at?->format('M d, Y h:i A') ?? 'N/A' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500 mb-2">Last Updated</p>
+                <p class="text-gray-300">
+                    {{ $application->updated_at?->format('M d, Y h:i A') ?? 'N/A' }}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+@endsection

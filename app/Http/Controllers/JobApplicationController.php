@@ -104,7 +104,8 @@ class JobApplicationController extends Controller
                     'Full-time', 
                     'Part-time', 
                     'Contract', 
-                    'Internship', 
+                    'Internship',
+                    'Freelance', 
                     'Temporary',
                     'Not Specified'
                 ]), //must be one of the specified values
@@ -264,6 +265,7 @@ class JobApplicationController extends Controller
                     'Part-time',
                     'Contract',
                     'Internship',
+                    'Freelance',
                     'Temporary',
                     'Not Specified',
                 ]),
@@ -303,7 +305,6 @@ class JobApplicationController extends Controller
                 Rule::in([
                     'Saved',
                     'Applied',
-                    'Screening',
                     'Interviewing',
                     'Assessment',
                     'Waiting for Feedback',
